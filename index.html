@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="pt-BR">
   <!-- === 01. ARQUIVOS E CONFIGURACAO ===
-    Carrega estilos, sessão e preferências. A ordem dos scripts permite aplicar o tema antes da tela aparecer. -->
+     As duas páginas usam o mesmo style.css. O painel carrega a configuração pública, a sessão e
+     a acessibilidade no cabeçalho. Os scripts que manipulam os cartões ficam no fim da página. -->
     <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +19,8 @@
   <body>
     <a class="skip-link" href="#dashboard">Pular para o painel</a>
     <!-- === 02. ICONES ===
-    Os use apontam para os symbol locais. Altere o desenho aqui para trocar um ícone. -->
+       Os ícones SVG são definidos uma vez com symbol. Cada use aponta para o id do desenho que
+       quer reutilizar. Os ícones decorativos ficam ocultos para leitores de tela. -->
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
@@ -45,7 +47,8 @@
     </svg>
     <div class="app-layout" data-app-state="loading">
       <!-- === 03. MENU E PERFIL ===
-    Os links levam aos ids do painel; data-sign-out é tratado em session.js. -->
+         Os links apontam para os ids das seções do painel. O perfil abre a edição do nome e do
+         saldo inicial. O botão com data-sign-out é tratado por session.js. -->
     <aside class="sidebar" aria-label="Navegação e perfil">
         <a class="brand" href="#dashboard" aria-label="Nivela, ir para o dashboard">
           <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -95,7 +98,8 @@
           </div>
         </div>
         <!-- === 04. CABECALHO E MES ===
-    app.js lê #dashboard-month e abre #transaction-dialog pelo botão de nova transação. -->
+           O seletor #dashboard-month indica o mês que app.js deve mostrar. Nova transação abre
+           o formulário. Trocar o mês muda a visão do painel sem editar os lançamentos. -->
     <header class="page-header">
           <div><p class="eyebrow">CADA ESCOLHA CONTA</p><h1>Meu painel financeiro<span class="heading-dot">.</span></h1><p class="page-subtitle">Tudo em um só lugar para você ir mais longe.</p></div>
           <div class="header-actions"><label class="month-label" for="dashboard-month"><span class="sr-only">Mês do painel</span><input id="dashboard-month" type="month" min="1900-01" max="2099-12" aria-label="Mês do painel" disabled></label><button class="button button-primary" type="button" id="new-transaction" disabled aria-haspopup="dialog" aria-controls="transaction-dialog" aria-expanded="false">+ Nova transação</button><a class="button button-secondary" href="#transacoes">Ver transações<svg class="icon icon-small" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
@@ -104,7 +108,9 @@
         <p class="action-feedback" role="status" aria-live="polite" data-transaction-feedback hidden></p>
         <div class="dashboard-grid">
           <!-- === 05. RESUMO MENSAL ===
-    app.js calcula estes valores com transações confirmadas. As cores ficam no CSS. -->
+             Os quatro cartões são preenchidos por updateSummary em app.js. O resultado
+             considera o mês escolhido. O saldo total também acumula os movimentos confirmados
+             dos meses anteriores. -->
     <article class="card summary-card" aria-labelledby="summary-title">
             <header class="card-header summary-header"><div class="card-heading"><h2 id="summary-title">Resumo do mês</h2><span class="period-note">Pagamentos e recebimentos do mês</span></div><span class="badge badge-success"><span class="status-dot" aria-hidden="true"></span>Carregando</span></header>
             <dl class="summary-stats">
@@ -116,7 +122,9 @@
             <div class="summary-insight"><p><svg class="icon icon-small" aria-hidden="true"><use href="#i-check"/></svg>Acompanhe os pagamentos e recebimentos confirmados.</p><a class="text-link" href="#planejamento">Ver planejamento<svg class="icon icon-small" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
           </article>
           <!-- === 06. GRAFICOS ===
-    app.js atualiza a rosca e as seis barras com dados de transactions. -->
+             O CSS fornece a forma da rosca e das barras. app.js calcula as fatias das despesas
+             pagas e a altura dos seis saldos acumulados. Se mudar a quantidade de meses aqui,
+             ajuste o cálculo junto. -->
     <article class="card analytics-card" id="relatorios" aria-labelledby="analytics-title">
             <header class="card-header"><div class="card-title-group"><span class="section-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-pie"/></svg></span><div><h2 id="analytics-title">Seu dinheiro em perspectiva</h2><p class="card-subtitle">Entenda os números. Faça escolhas melhores.</p></div></div><span class="subtle-tag">Este mês</span></header>
             <div class="charts-grid">
@@ -139,7 +147,9 @@
             </div>
           </article>
           <!-- === 07. CONTAS E VENCIMENTOS ===
-    app.js preenche as listas e filtros com #bill-template. -->
+             As listas e os botões de data começam vazios e renderBills os preenche em app.js.
+             Confirmar uma conta muda o estado do lançamento correspondente na tabela
+             transactions. -->
     <article class="card bills-card" id="contas" aria-labelledby="bills-title">
             <header class="card-header"><div class="card-title-group"><span class="section-icon tone-yellow"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><div><h2 id="bills-title">Contas a pagar e receber</h2><p class="card-subtitle">Seu mês, sem surpresas.</p></div></div></header>
             <div class="bill-overview"><div><span>Total a pagar</span><strong>R$ 0<span>,00</span></strong></div><span class="badge badge-neutral">0 em aberto</span></div>
@@ -152,21 +162,27 @@
             <a class="bills-footer text-link" href="#transacoes">Ver todas as movimentações<svg class="icon icon-small" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </article>
           <!-- === 08. ORCAMENTOS ===
-    app.js compara gastos com budgets. O botão Definir limites altera os valores. -->
+             Os cartões são criados em .budget-grid por app.js. Cada categoria mostra gastos
+             pagos e previstos comparados com o limite. O botão abre o formulário onde esse
+             limite é alterado. -->
     <article class="card budget-card" id="planejamento" aria-labelledby="budget-title">
             <header class="card-header"><div class="card-title-group"><span class="section-icon tone-purple"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span><div><h2 id="budget-title">Planejamento e orçamentos</h2><p class="card-subtitle">Acompanhe os gastos pagos e previstos por categoria.</p></div></div><button class="button button-secondary compact-button" type="button" data-open-budget aria-haspopup="dialog" aria-controls="budget-dialog" aria-expanded="false" disabled>Definir limites</button></header>
             <div class="budget-grid"></div>
             <div class="budget-footer"><span class="budget-footer-icon"><svg class="icon icon-small" aria-hidden="true"><use href="#i-wallet"/></svg></span><p>Defina seus limites para acompanhar o planejamento.</p></div>
           </article>
           <!-- === 09. METAS ===
-    app.js cria os cartões usando goals; os valores não movimentam o saldo. -->
+             app.js preenche .goals-grid com as metas da conta. Objetivo e valor guardado são
+             preenchidos pela pessoa. O progresso acompanha esses números sem fazer
+             movimentações. -->
     <article class="card goals-card" id="metas" aria-labelledby="goals-title">
             <header class="card-header"><div class="card-title-group"><span class="section-icon tone-green"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><div><h2 id="goals-title">Metas de economia</h2><p class="card-subtitle">Seu dinheiro trabalhando pelos seus próximos capítulos.</p></div></div><div class="card-actions"><span class="goals-total">0 metas</span><button class="button button-secondary compact-button" type="button" data-new-goal aria-haspopup="dialog" aria-controls="goal-dialog" aria-expanded="false" disabled>+ Nova meta</button></div></header>
             <div class="goals-grid"></div>
           </article>
 
           <!-- === 10. CARROSSEL DE DICAS ===
-    Troque src, alt e textos dos slides aqui; o tempo de troca fica em carousel.js. -->
+             Cada .carousel-slide contém o título, o texto e a imagem de uma dica. As imagens
+             ficam em assets/img. Ao acrescentar um slide, acrescente o indicador
+             correspondente. O tempo de troca fica em carousel.js. -->
     <article class="card education-card" id="educacao" aria-labelledby="education-title" aria-roledescription="carrossel">
             <header class="card-header"><div class="card-title-group"><span class="section-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg></span><div><h2 id="education-title">Educação financeira</h2><p class="card-subtitle">Conhecimento para cuidar melhor do que é seu.</p></div></div><button class="button button-secondary carousel-pause" type="button" id="carousel-pause" aria-pressed="false">Pausar rotação</button></header>
             <p class="sr-only" id="carousel-instructions">Use as setas para a esquerda e direita para mudar de dica. A rotação pausa enquanto você lê com o mouse ou teclado.</p>
@@ -188,7 +204,9 @@
             <p class="sr-only" role="status" aria-live="polite" id="carousel-status"></p>
           </article>
           <!-- === 11. TRANSACOES E BUSCA ===
-    data-transaction-type e #transaction-search são lidos por app.js. -->
+             A tabela usa o modelo #transaction-row-template para montar cada linha. A busca e
+             as abas controlam o que fica visível. Editar, confirmar e excluir usam o id do
+             lançamento. -->
     <article class="card transactions-card" id="transacoes" aria-labelledby="transactions-title">
             <header class="card-header"><div class="card-title-group"><span class="section-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg></span><div><h2 id="transactions-title">Últimas movimentações</h2><p class="card-subtitle">Os detalhes que fazem a diferença no seu mês.</p></div></div><span class="subtle-tag">0 transações</span></header>
             <div class="transaction-toolbar">
@@ -212,7 +230,8 @@
         </div>
         <details class="support-panel" id="suporte"><summary aria-controls="support-details"><span><svg class="icon icon-small" aria-hidden="true"><use href="#i-help"/></svg>Precisa de uma mão com seu planejamento?</span><svg class="icon icon-small" aria-hidden="true"><use href="#i-down"/></svg></summary><div id="support-details"><h2>Um pouco de clareza vai longe.</h2><p>O saldo total considera seu saldo anterior e o resultado do mês. Acompanhe os vencimentos na agenda, use os orçamentos para distribuir seus gastos e reserve uma parte da renda para suas metas.</p><p>Os dados são salvos na sua conta. Marque lançamentos como pagos ou recebidos para atualizar o saldo. As metas registram seu planejamento e não movimentam dinheiro entre contas.</p><button class="button button-secondary support-button" type="button" data-open-support aria-haspopup="dialog" aria-controls="support-dialog" aria-expanded="false">Falar com o suporte</button></div></details>
         <!-- === 12. RODAPE ===
-    Altere os links aqui; suporte e acessibilidade abrem os respectivos modais. -->
+           Os links do rodapé levam ao painel e abrem as opções de acessibilidade ou suporte. A
+           saída usa o mesmo controle de sessão do menu lateral. -->
     <footer class="page-footer">
           <div class="footer-brand"><strong>Nivela — Controle Financeiro</strong><p>Mais clareza. Mais possibilidades.</p></div>
           <nav class="footer-nav" aria-label="Navegação do rodapé"><a href="#dashboard">Dashboard</a><button type="button" data-open-accessibility aria-haspopup="dialog" aria-controls="accessibility-dialog" aria-expanded="false">Acessibilidade</button><button type="button" data-open-support aria-haspopup="dialog" aria-controls="support-dialog" aria-expanded="false">Suporte</button><a href="login.html" data-sign-out>Sair</a></nav>
@@ -221,7 +240,9 @@
       </main>
     </div>
     <!-- === 13. FORMULARIO DE TRANSACAO ===
-    app.js lê estes campos e data.js salva em transactions. Confira ambos ao mudar campos. -->
+       Os nomes dos campos são lidos por transactionForm.elements em app.js. A validação do
+       navegador trabalha junto dos limites de data e de parcelas do JavaScript. Em uma edição,
+       o formulário altera a ocorrência aberta. -->
     <dialog class="app-dialog" id="transaction-dialog" aria-labelledby="transaction-dialog-title" aria-describedby="transaction-dialog-description">
       <header class="dialog-header"><div><h2 id="transaction-dialog-title">Nova transação</h2><p id="transaction-dialog-description">Organize cada movimento do seu dinheiro.</p></div><button class="dialog-close" type="button" data-close-dialog aria-label="Fechar nova transação">×</button></header>
       <form id="transaction-form">
@@ -248,7 +269,8 @@
       </form>
     </dialog>
     <!-- === 14. SUPORTE ===
-    app.js envia #support-form para support_messages por data.js. -->
+       app.js envia os campos por data.js. O protocolo é mostrado depois que a mensagem foi
+       criada em support_messages. -->
     <dialog class="app-dialog" id="support-dialog" aria-labelledby="support-dialog-title" aria-describedby="support-dialog-description">
       <header class="dialog-header"><div><h2 id="support-dialog-title">Como podemos ajudar?</h2><p id="support-dialog-description">Conte um pouco mais para a gente.</p></div><button class="dialog-close" type="button" data-close-dialog aria-label="Fechar suporte">×</button></header>
       <form id="support-form">
@@ -264,7 +286,8 @@
       <div class="support-confirmation" id="support-confirmation" role="status" aria-live="polite" tabindex="-1" hidden><span class="section-icon tone-green"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><h3>Mensagem registrada</h3><p></p><button class="button button-primary" type="button" data-close-dialog>Concluir</button></div>
     </dialog>
     <!-- === 15. ACESSIBILIDADE ===
-    accessibility.js usa os atributos data para tema, contraste e fonte. -->
+       Os botões usam atributos data para escolher tema, ajustar fonte e ativar contraste.
+       accessibility.js lê essas opções e aplica as preferências também no login. -->
     <dialog class="app-dialog accessibility-dialog" id="accessibility-dialog" data-accessibility-dialog aria-labelledby="accessibility-title" aria-describedby="accessibility-description">
       <header class="dialog-header"><div><h2 id="accessibility-title">Acessibilidade</h2><p id="accessibility-description">Ajuste o Nivela para uma leitura mais confortável.</p></div><button class="dialog-close" type="button" data-close-accessibility aria-label="Fechar acessibilidade">×</button></header>
       <fieldset class="accessibility-fieldset"><legend>Tema da interface</legend><div class="accessibility-buttons"><button class="button button-secondary" type="button" data-theme-choice="light" aria-pressed="true">Modo claro</button><button class="button button-secondary" type="button" data-theme-choice="dark" aria-pressed="false">Modo escuro</button></div></fieldset>
@@ -276,33 +299,39 @@
     </dialog>
 
     <!-- === 16. MODELOS DAS LISTAS ===
-    app.js clona estes modelos e preenche textos com textContent, sem interpretar HTML do usuário. -->
+       Os elementos template só entram na tela depois de copiados por app.js. Os textos das
+       linhas são preenchidos como texto, inclusive descrições digitadas pelo usuário. -->
     <template id="bill-template"><li><span class="item-icon"><svg class="icon" aria-hidden="true"><use/></svg></span><div class="bill-description"><strong></strong><span></span></div><div class="bill-value"><strong></strong><span class="badge"></span></div></li></template>
     <template id="transaction-row-template"><tr data-type=""><th scope="row"><span class="transaction-description"><span class="item-icon tone-green"><svg class="icon" aria-hidden="true"><use href="#i-food"/></svg></span><span></span></span></th><td><span class="category-tag"></span></td><td><time></time></td><td></td><td><span class="badge"></span></td><td class="amount-column"></td></tr></template>
     <!-- === 17. PERFIL E SALDO ===
-    app.js envia nome e saldo inicial para profiles. -->
+       O nome é usado para exibição. O saldo inicial é a base anterior ao histórico e entra no
+       saldo acumulado que app.js calcula. -->
     <dialog class="app-dialog" id="profile-dialog" aria-labelledby="profile-title">
       <header class="dialog-header"><div><h2 id="profile-title">Minha conta</h2><p>Seu nome e o saldo que você já tinha antes dos lançamentos.</p></div><button class="dialog-close" type="button" data-close-dialog aria-label="Fechar perfil">×</button></header>
       <form id="profile-form"><div class="form-field"><label for="profile-name">Nome</label><input id="profile-name" name="fullName" autocomplete="name" minlength="2" maxlength="80" required></div><div class="form-field"><label for="opening-balance">Saldo inicial (R$)</label><input id="opening-balance" name="openingBalance" type="number" min="-999999999.99" max="999999999.99" step="0.01" required></div><p class="form-help">Informe o valor anterior ao seu primeiro lançamento. Não inclua receitas já registradas.</p><p class="form-error" role="alert" hidden></p><footer class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar perfil</button></footer></form>
     </dialog>
     <!-- === 18. LIMITES DO ORCAMENTO ===
-    app.js monta os campos por categoria e salva na tabela budgets. -->
+       Os campos de categoria são montados por app.js com os valores já salvos. Um valor zero
+       deixa a categoria sem limite. A gravação mantém um limite por conta e categoria. -->
     <dialog class="app-dialog" id="budget-dialog" aria-labelledby="budget-dialog-title">
       <header class="dialog-header"><div><h2 id="budget-dialog-title">Limites do orçamento</h2><p>Um limite mensal para cada categoria. Use zero para deixar sem limite.</p></div><button class="dialog-close" type="button" data-close-dialog aria-label="Fechar limites">×</button></header>
       <form id="budget-form"><div class="form-grid" data-budget-fields></div><p class="form-error" role="alert" hidden></p><footer class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar limites</button></footer></form>
     </dialog>
     <!-- === 19. FORMULARIO DE METAS ===
-    app.js envia nome, valores e cor para goals. -->
+       O mesmo diálogo serve para criar e editar meta. O formulário pede quanto se quer juntar e
+       quanto já foi guardado. app.js usa esses valores para calcular o progresso. -->
     <dialog class="app-dialog" id="goal-dialog" aria-labelledby="goal-dialog-title">
       <header class="dialog-header"><div><h2 id="goal-dialog-title">Minha meta</h2><p>Acompanhe quanto você pretende guardar e o que já reservou.</p></div><button class="dialog-close" type="button" data-close-dialog aria-label="Fechar meta">×</button></header>
       <form id="goal-form"><div class="form-field"><label for="goal-name">Nome da meta</label><input id="goal-name" name="name" maxlength="80" minlength="2" required></div><div class="form-grid"><div class="form-field"><label for="goal-target">Objetivo (R$)</label><input id="goal-target" name="target" type="number" min="0.01" max="999999999.99" step="0.01" required></div><div class="form-field"><label for="goal-saved">Valor já guardado (R$)</label><input id="goal-saved" name="saved" type="number" min="0" max="999999999.99" step="0.01" value="0" required></div></div><div class="form-field"><label for="goal-tone">Cor</label><select id="goal-tone" name="tone"><option value="blue">Azul</option><option value="purple">Roxo</option><option value="green">Verde</option></select></div><p class="form-error" role="alert" hidden></p><footer class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar meta</button></footer></form>
     </dialog>
     <!-- === 20. EXCLUSAO ===
-    app.js confirma antes de excluir a ocorrência ou meta escolhida. -->
+       A janela mostra qual item será apagado. app.js guarda o id da meta ou do lançamento e só
+       dispara a remoção quando a pessoa confirma. -->
     <dialog class="app-dialog" id="delete-dialog" aria-labelledby="delete-title"><header class="dialog-header"><div><h2 id="delete-title">Excluir registro?</h2><p id="delete-description"></p></div><button class="dialog-close" type="button" data-close-dialog aria-label="Fechar confirmação">×</button></header><p class="form-error" role="alert" hidden></p><footer class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-danger" type="button" id="confirm-delete">Excluir</button></footer></dialog>
 
     <!-- === 21. SCRIPTS DO PAINEL ===
-    data.js depende de session.js; app.js usa data.js e carousel.js controla somente as dicas. -->
+       data.js usa a sessão carregada no cabeçalho. app.js usa essa camada para ler e gravar o
+       painel. carousel.js cuida apenas das dicas. -->
     <script src="assets/js/data.js?v=20261125"></script>
     <script src="assets/js/app.js?v=20261125"></script>
     <script src="assets/js/carousel.js?v=20261125"></script>

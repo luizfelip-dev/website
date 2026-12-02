@@ -2,7 +2,8 @@
   "use strict";
 
   // === 01. CONFIGURACAO DA SESSAO ===
-  // Lê config.js. Endereço e chave pública ficam lá; chaves secretas ficam somente no servidor.
+  // Lê de config.js o endereço do projeto e a chave pública. O endereço aceito precisa ser uma
+  // origem HTTPS. Os dados de sessão no navegador ficam separados pelo endereço do projeto.
   const loginPage = location.pathname.endsWith("/login.html");
   const config = window.NivelaConfig || {};
   let baseUrl = "";
@@ -24,7 +25,9 @@
   let epoch = 0;
 
   // === 02. ERROS E TENTATIVAS ===
-  // Traduz erros do Supabase em mensagens. Ajuste os textos e o aviso de espera aqui.
+  // Converte códigos do Supabase em mensagens da interface. Quando o servidor responde 429 por
+  // excesso de tentativas, o aviso usa o tempo de espera informado na resposta, se estiver
+  // disponível.
   class AuthError extends Error {
     constructor(message, code = "auth_error", status = 0, retryAfter = 0) {
       super(message);
@@ -79,7 +82,9 @@
   }
 
   // === 03. ARMAZENAMENTO DA SESSAO ===
-  // Guarda tokens para manter o acesso. Não guarda senha nem lançamentos financeiros.
+  // Manter conectado guarda os tokens no localStorage. Sem essa opção, usa sessionStorage, ligado
+  // à aba. A entrada salva é conferida para pertencer ao mesmo projeto e só é aceita após a
+  // verificação com o servidor.
   function readStore(name, key) {
     try { return window[name].getItem(key); } catch { return null; }
   }
@@ -112,7 +117,9 @@
   }
 
   // === 04. AVISOS E SAIDA LOCAL ===
-  // Avisa app.js quando a conta muda. Impede que uma resposta antiga substitua a sessão atual.
+  // Limpa os tokens e avisa os componentes inscritos no estado de sessão. O contador epoch muda ao
+  // sair ou iniciar outro acesso. Pedidos atrasados usam esse contador para saber se ainda
+  // pertencem à sessão atual.
   function emit(event) {
     const detail = { event, user };
     listeners.forEach((listener) => { try { listener(detail); } catch { /* Um observador não interrompe a autenticação. */ } });
@@ -134,7 +141,9 @@
   }
 
   // === 05. PEDIDOS AO SUPABASE ===
-  // Usa fetch e chave pública. O tempo máximo de espera é 15000 ms.
+  // Centraliza os pedidos feitos com fetch, a chave pública e o tratamento das respostas. Os erros
+  // do servidor são convertidos em AuthError e o pedido é cancelado quando passa do tempo máximo
+  // configurado.
   async function fetchJson(url, options = {}) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
@@ -166,7 +175,9 @@
   }
 
   // === 06. VALIDACAO DO ACESSO ===
-  // Consulta /auth/v1/user para conferir a sessão no servidor; dados locais não bastam.
+  // authRequest monta os endereços do serviço Auth. validateUser chama /auth/v1/user com o token
+  // para confirmar a identidade. O nome exibido no acesso é extraído do identificador interno da
+  // conta.
   function requireConfig() {
     if (!configured) throw new AuthError("O acesso à conta ainda está sendo preparado. Tente novamente mais tarde.", "configuration_missing");
   }
@@ -184,7 +195,9 @@
   }
 
   // === 07. RENOVACAO DA SESSAO ===
-  // Renova o token antes de expirar. Mantém um pedido por vez para evitar renovações repetidas.
+  // O token de renovação permite receber um novo token de acesso antes do vencimento. Pedidos
+  // simultâneos usam a mesma promessa na aba. Quando o navegador oferece Web Locks, a renovação
+  // também usa uma trava para evitar conflito entre abas.
   function scheduleRefresh() {
     clearTimeout(refreshTimer);
     if (!session || !user) return;
@@ -244,7 +257,9 @@
   }
 
   // === 08. RESTAURAR ACESSO ===
-  // Verifica a sessão salva ao abrir a página e prepara ready, aguardado pelos demais scripts.
+  // initialize procura uma sessão salva e decide se valida o token ainda válido ou se tenta
+  // renovar. Os outros scripts esperam a promessa ready antes de carregar os dados ou redirecionar
+  // a página.
   async function initialize() {
     const initializationEpoch = epoch;
     try {
@@ -289,7 +304,9 @@
   }
 
   // === 09. CONSULTAS AUTENTICADAS ===
-  // Acrescenta o token às consultas /rest/v1 feitas por data.js. Após 401, tenta renovar uma vez.
+  // Os pedidos de data.js recebem o token no cabeçalho Authorization e ficam restritos ao caminho
+  // /rest/v1 do projeto configurado. Em caso de 401, o código tenta renovar e repetir uma vez,
+  // conferindo se a conta ainda é a mesma.
   async function request(path, options = {}) {
     await ready;
     requireConfig();
@@ -327,7 +344,9 @@
   }
 
   // === 10. USUARIO SENHA E NAVEGADOR ===
-  // Valida usuário e senha. O identificador do navegador participa do limite de cadastros do servidor.
+  // Normaliza o usuário e confere a senha antes do envio. O id aleatório do navegador é guardado
+  // localmente e enviado ao cadastro para ajudar na contagem de tentativas. A função no servidor
+  // aplica os limites.
   function credentials(username, password) {
     const normalized = typeof username === "string" ? username.trim().toLowerCase() : "";
     if (!usernamePattern.test(normalized)) throw new AuthError(friendlyError(422, "invalid_username"), "invalid_username", 422);
@@ -351,7 +370,9 @@
   }
 
   // === 11. ENTRADA E CADASTRO ===
-  // Login usa Auth; cadastro chama nivela-auth. O endereço interno não é um e-mail solicitado à pessoa.
+  // A entrada envia o identificador interno e a senha ao Supabase Auth. O cadastro chama
+  // nivela-auth primeiro e só depois tenta entrar. Se a criação funcionar e a entrada falhar, a
+  // tela pode orientar a pessoa a entrar com a conta recém-criada.
   async function passwordSignIn(username, password, remember, expectedEpoch) {
     if (epoch !== expectedEpoch) throw new AuthError("A conta conectada mudou. Entre novamente.", "session_changed", 409);
     // O endereço é um identificador interno exigido pelo Auth; nunca é solicitado na interface.
@@ -386,7 +407,8 @@
     }
   }
   // === 12. SAIR DA CONTA ===
-  // Remove a sessão local e pede logout ao Auth. Os dados financeiros continuam no banco.
+  // Apaga a sessão desta aba e tenta encerrar a sessão correspondente no Supabase. Os lançamentos
+  // continuam vinculados à conta e voltam a aparecer no próximo login.
   async function signOut() {
     const token = session?.access_token;
     clearSession();
@@ -398,7 +420,9 @@
   }
 
   // === 13. LIGACAO COM AS PAGINAS ===
-  // Expõe as funções para login.js, data.js e app.js. [data-sign-out] identifica os controles de saída.
+  // Disponibiliza NivelaSession para login.js, data.js e app.js. Aqui ficam os botões de saída, o
+  // redirecionamento quando falta sessão e a nova verificação da conta ao voltar o foco para a
+  // página.
   window.NivelaSession = Object.freeze({
     ready, getUser: () => user, getAccessToken, request, signIn, signUp, signOut,
     isConfigured: () => configured, getLastError: () => lastError,

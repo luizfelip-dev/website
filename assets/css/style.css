@@ -1,8 +1,10 @@
 /* === 01. FONTE LOCAL ===
-   Inter vem de assets/fonts; altere a fonte e o caminho neste bloco. */
+   Carrega a Inter de assets/fonts. A faixa 400 a 800 permite usar o mesmo arquivo de fonte para
+   diferentes pesos. */
 @font-face { font-family: Inter; font-style: normal; font-weight: 400 800; font-display: swap; src: url("../fonts/inter-latin-variable.woff2") format("woff2"); }
 /* === 02. CORES DO TEMA CLARO ===
-   As variáveis são usadas em todos os componentes. Troque cores aqui e nos outros temas. */
+   As variáveis de :root separam as cores do uso nos componentes. Alterar --brand muda os pontos
+   que usam essa cor no tema claro. Os outros temas sobrescrevem as mesmas variáveis. */
 :root {
   color-scheme: light;
   --bg-app: #F8FAFC;
@@ -33,7 +35,8 @@
   --shadow-card: 0 0.125rem 0.3125rem rgb(15 23 42 / 2%);
 }
 /* === 03. BASE DA PAGINA ===
-   Estilos gerais compartilhados pelo login e pelo painel. */
+   Reúne estilos comuns às duas páginas, como fonte, fundo e foco visível. .sr-only esconde
+   mensagens visualmente e mantém sua leitura por tecnologia assistiva. */
 *, ::before, ::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
 body { margin: 0px; background: var(--bg-app); color: var(--text-primary); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 0.8125rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -48,7 +51,8 @@ ul { margin: 0px; padding: 0px; list-style: none; }
 .icon { display: inline-block; width: 1.25rem; height: 1.25rem; flex-shrink: 0; fill: none; stroke: currentcolor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .icon-small { width: 1rem; height: 1rem; }
 /* === 04. ESTRUTURA E MENU ===
-   Grid da sidebar e do main em index.html; os ajustes de tela ficam nos media queries. */
+   A grade separa a barra lateral do conteúdo. A largura da coluna inicial controla o espaço do
+   menu em telas grandes. Os ajustes de tela reposicionam a navegação em telas menores. */
 .app-layout { display: grid; grid-template-columns: 14.5rem minmax(0px, 1fr); min-height: 100vh; }
 .sidebar { position: sticky; top: 0px; display: flex; height: 100dvh; min-height: 0px; overflow-y: auto; flex-direction: column; padding: 2.0625rem 1.125rem 0px; border-right: 0.0625rem solid var(--border); background: var(--bg-card); }
 .brand { display: flex; align-items: center; gap: 0.6875rem; width: fit-content; margin: 0px 0.875rem 2rem; color: var(--text-primary); font-size: 1.8125rem; font-weight: 750; letter-spacing: -0.09375rem; line-height: 1; }
@@ -81,7 +85,8 @@ ul { margin: 0px; padding: 0px; list-style: none; }
 .user-profile strong { font-size: 0.6875rem; font-weight: 600; }
 main { width: 100%; max-width: 100rem; min-width: 0px; margin-inline: auto; padding: 1.6875rem 2rem 1.375rem; }
 /* === 05. CABECALHO ===
-   Estilos do cabeçalho do painel; os textos ficam no index.html. */
+   Alinha a barra superior, os atalhos e o seletor de mês. Para ajustar o espaço entre título e
+   ações, veja .page-header e .header-actions. */
 .topbar, .topbar-right, .page-header, .header-actions, .month-label { display: flex; align-items: center; }
 .topbar { justify-content: space-between; margin-bottom: 2rem; color: var(--text-secondary); font-size: 0.625rem; }
 .topbar > p { display: flex; gap: 0.75rem; }
@@ -107,7 +112,8 @@ h1 { font-size: 2rem; font-weight: 650; letter-spacing: -0.075rem; line-height: 
 .text-link { display: inline-flex; align-items: center; gap: 0.4375rem; color: var(--brand); font-size: 0.625rem; font-weight: 550; }
 .text-link:hover { text-decoration: underline; text-underline-offset: 0.25rem; }
 /* === 06. CARTOES E RESUMO ===
-   Organiza os cartões financeiros. app.js preenche os valores do resumo. */
+   .dashboard-grid distribui os cartões em 12 colunas. As regras de grid-column definem o espaço
+   ocupado por cada cartão. app.js atualiza os valores do resumo. */
 .dashboard-grid { display: grid; grid-template-columns: repeat(12, minmax(0px, 1fr)); gap: 1.25rem; }
 .card { min-width: 0px; padding: 1.4375rem; border: 0.0625rem solid var(--border); border-radius: var(--radius); background: var(--bg-card); box-shadow: var(--shadow-card); }
 .summary-card, .goals-card, .transactions-card { grid-column: span 12; }
@@ -159,7 +165,8 @@ h3 { font-size: 0.6875rem; font-weight: 600; letter-spacing: -0.0125rem; }
 .summary-insight .text-link { font-size: 0.5625rem; }
 .subtle-tag { flex-shrink: 0; padding: 0.25rem 0.5rem; border: 0.0625rem solid var(--border); border-radius: 0.3125rem; color: var(--text-secondary); font-size: 0.5625rem; }
 /* === 07. GRAFICOS ===
-   A aparência fica aqui; alturas e percentuais são calculados em app.js. */
+   Aqui ficam o tamanho da rosca, a legenda e a disposição das barras. app.js define as fatias e
+   as alturas a partir dos dados do mês. */
 .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.375rem; }
 .charts-grid figure { min-width: 0px; }
 .charts-grid figcaption p { margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.5625rem; }
@@ -195,7 +202,8 @@ h3 { font-size: 0.6875rem; font-weight: 600; letter-spacing: -0.0125rem; }
 .balance-footnote .positive { display: inline-flex; align-items: center; gap: 0.1875rem; font-weight: 550; }
 .balance-footnote .icon { width: 0.6875rem; height: 0.6875rem; }
 /* === 08. CONTAS E VENCIMENTOS ===
-   Estiliza #contas e as datas geradas por app.js. */
+   Define a aparência dos filtros de data e das listas de pagamentos e recebimentos. app.js cria
+   os itens e indica o botão ativo com .is-active. */
 .bills-card { display: flex; flex-direction: column; }
 .bills-card .card-header { margin-bottom: 1.375rem; }
 .bill-overview { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; margin-bottom: 1.25rem; }
@@ -227,7 +235,8 @@ h3 { font-size: 0.6875rem; font-weight: 600; letter-spacing: -0.0125rem; }
 .receivable-list li { border-bottom: 0px; }
 .bills-footer { justify-content: space-between; margin-top: auto; padding-top: 1.0625rem; border-top: 0.0625rem solid var(--border); font-size: 0.5625rem; }
 /* === 09. ORCAMENTOS ===
-   Estiliza barras e etiquetas. Os percentuais de aviso ficam em app.js. */
+   Organiza os cartões e as barras de progresso. O estado data-budget-status vem de app.js e
+   decide a cor usada para normal, atenção e limite atingido. */
 .budget-card .card-header { margin-bottom: 1.5625rem; }
 .budget-grid { display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 1.4375rem 1.875rem; }
 .budget-label { display: flex; align-items: center; justify-content: space-between; gap: 0.4375rem; margin-bottom: 0.375rem; }
@@ -243,7 +252,8 @@ h3 { font-size: 0.6875rem; font-weight: 600; letter-spacing: -0.0125rem; }
 .budget-footer { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; padding-top: 0.9375rem; border-top: 0.0625rem solid var(--border); color: var(--text-secondary); font-size: 0.5625rem; }
 .budget-footer-icon { color: var(--brand); }
 /* === 10. METAS ===
-   A aparência dos cartões de goals fica aqui; app.js preenche os valores. */
+   Organiza os cartões de metas e a barra de progresso. O JavaScript informa a largura da barra
+   e o percentual em texto. */
 .goals-card .card-header { margin-bottom: 1.1875rem; }
 .goals-total { display: flex; align-items: center; gap: 0.375rem; color: var(--text-secondary); font-size: 0.5625rem; }
 .goals-total .status-dot { width: 0.3125rem; height: 0.3125rem; background: var(--success); }
@@ -262,7 +272,8 @@ h3 { font-size: 0.6875rem; font-weight: 600; letter-spacing: -0.0125rem; }
 .goal-item .progress-track { height: 0.3125rem; }
 .goal-remaining { margin-top: 0.6875rem; color: var(--text-secondary); font-size: 0.5rem; }
 /* === 11. TABELA DE TRANSACOES ===
-   Estiliza a tabela preenchida por app.js; a rolagem mantém as colunas acessíveis. */
+   A tabela rola dentro do próprio contêiner quando não cabe na tela. Isso mantém as outras
+   seções no lugar. Os valores e botões de cada linha vêm do modelo do HTML. */
 .transactions-card { padding-bottom: 0px; }
 .transactions-card .card-header { margin-bottom: 1.25rem; }
 .table-scroll { overflow-x: auto; scrollbar-width: thin; }
@@ -285,7 +296,8 @@ tbody .amount-column { font-size: 0.6875rem; font-weight: 550; font-variant-nume
 .table-note { display: flex; align-items: center; gap: 0.375rem; padding-block: 0.9375rem; border-top: 0.0625rem solid var(--border); color: var(--text-secondary); font-size: 0.5rem; }
 .table-note .icon { width: 0.75rem; height: 0.75rem; }
 /* === 12. SUPORTE E RODAPE ===
-   Estilos da ajuda e navegação ao final das páginas. */
+   Cuida do painel de ajuda e da área de links no fim da página. Os mesmos estilos de rodapé são
+   usados no login e no painel. */
 .support-panel { margin-top: 1.25rem; border: 0.0625rem solid var(--border); border-radius: 0.625rem; background: var(--bg-card); }
 .support-panel > summary { display: flex; min-height: 2.875rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1.0625rem; color: var(--text-secondary); font-size: 0.625rem; cursor: pointer; list-style: none; }
 .support-panel > summary > span { display: flex; align-items: center; gap: 0.5rem; }
@@ -298,7 +310,8 @@ tbody .amount-column { font-size: 0.6875rem; font-weight: 550; font-variant-nume
 .page-footer strong { color: var(--text-secondary); font-size: 0.875rem; font-weight: 650; letter-spacing: -0.04375rem; }
 
 /* === 13. FILTROS E FORMULARIOS ===
-   hidden oculta itens filtrados; app.js controla abas e formulários. */
+   Estiliza os filtros da tabela e os estados de busca. A regra hidden garante que linhas e
+   painéis ocultos pelo JavaScript saiam da área visível. */
 [hidden] { display: none !important; }
 .due-day { padding: 0.3125rem 0.125rem; background: var(--bg-card); font: inherit; cursor: pointer; transition: background-color 180ms, color 180ms, border-color 180ms; }
 .due-day.is-active { border-color: var(--brand); background: var(--brand); color: var(--on-accent); }
@@ -319,7 +332,8 @@ td.empty-state { padding: 1.75rem 0.75rem; text-align: center; white-space: norm
 .button-secondary:hover { background: var(--brand-light); border-color: var(--border); }
 .action-feedback { margin-bottom: 1.125rem; padding: 0.75rem 1rem; border: 0.0625rem solid var(--border); border-radius: 0.5625rem; background: var(--bg-green); color: var(--success-text); font-size: 0.75rem; }
 /* === 14. MODAIS ===
-   Estilos dos dialog das duas páginas; abertura é controlada pelos scripts. */
+   A janela dialog mantém seu próprio limite de altura e pode rolar quando necessário. O fundo
+   escurecido usa ::backdrop e os scripts controlam abertura e fechamento. */
 .app-dialog { width: min(32.5rem, 100% - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 1.5625rem; overflow-y: auto; border: 0.0625rem solid var(--border); border-radius: var(--radius); background: var(--bg-card); color: var(--text-primary); font-family: inherit; box-shadow: rgba(15, 23, 42, 0.2) 0px 1.5rem 4.375rem; }
 .app-dialog::backdrop { background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(0.1875rem); }
 .dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.375rem; }
@@ -379,7 +393,8 @@ td.empty-state { padding: 1.75rem 0.75rem; text-align: center; white-space: norm
 }
 .profile-logout { flex-shrink: 0; margin-left: auto; }
 /* === 15. LOGIN ===
-   Layout de login.html; login.js controla a entrada e o cadastro. */
+   Nas telas largas, apresentação e formulário ficam em colunas. Ajuste .login-shell para mudar
+   essa divisão. login.js cuida dos campos e dos envios. */
 .login-main { width: 100%; max-width: 70rem; min-height: 100vh; padding: 2.25rem; }
 .login-brand-header { margin-bottom: 1.875rem; }
 .login-brand-header .brand { margin: 0px; }
@@ -416,7 +431,8 @@ td.empty-state { padding: 1.75rem 0.75rem; text-align: center; white-space: norm
 .login-disclaimer { margin-top: 1.375rem; color: var(--text-secondary); font-size: 0.625rem; line-height: 1.8; }
 
 /* === 16. CARROSSEL ===
-   Layout das dicas do index.html; o tempo fica em carousel.js. */
+   Define a posição da imagem, o texto e os indicadores. Para trocar o conteúdo use index.html.
+   O tempo e as condições de pausa ficam em carousel.js. */
 .education-card { grid-column: span 12; }
 .education-card .card-header { flex-wrap: wrap; }
 .carousel-slide { display: grid; grid-template-columns: minmax(0px, 0.85fr) minmax(0px, 1.15fr); align-items: center; gap: 2rem; }
@@ -434,7 +450,8 @@ td.empty-state { padding: 1.75rem 0.75rem; text-align: center; white-space: norm
 .carousel-pause:disabled { color: var(--text-secondary); cursor: default; }
 
 /* === 17. TEMA ESCURO ===
-   accessibility.js aplica esta classe no html. Altere as cores escuras aqui. */
+   A classe html.dark-theme troca as variáveis de cor e informa o esquema escuro ao navegador.
+   accessibility.js coloca ou retira a classe conforme a preferência. */
 html.dark-theme {
   color-scheme: dark;
   --bg-app: #0B1120;
@@ -461,7 +478,8 @@ html.dark-theme {
   --shadow-card: 0 0.125rem 0.3125rem rgb(0 0 0 / 15%);
 }
 /* === 18. ALTO CONTRASTE ===
-   Tem prioridade sobre o tema escuro. Altere cores mantendo texto e fundo legíveis. */
+   A classe html.high-contrast vem depois da paleta escura e prevalece quando ambas estão
+   ativas. As bordas reforçam a separação dos cartões, das janelas e das metas. */
 html.high-contrast {
   --bg-app: #000000;
   --bg-card: #000000;
@@ -498,7 +516,8 @@ html.high-contrast {
 button, summary, .button { min-width: 1.5rem; min-height: 1.5rem; }
 .high-contrast .card, .high-contrast .app-dialog, .high-contrast .goal-item { border-width: 0.125rem; }
 /* === 19. CONTROLES DE ACESSIBILIDADE ===
-   Estilos dos atalhos e painel usados por accessibility.js. */
+   Estiliza os atalhos de tema e fonte e os controles do diálogo de acessibilidade. A classe
+   is-active e os atributos ARIA identificam as opções selecionadas. */
 .quick-access { display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem; }
 .quick-access [data-font-step], .quick-access [data-font-reset] { min-width: 2.25rem; padding-inline: 0.5rem; }
 .quick-access .button { font-size: 0.6875rem; }
@@ -533,7 +552,8 @@ button:disabled { cursor: default; }
 .login-footer { margin-top: 1rem; }
 
 /* === 20. ABAS DO LOGIN ===
-   Entrar e Criar conta em login.html; login.js alterna is-active. */
+   Define os estados visuais dos botões Entrar e Criar conta. login.js marca qual formulário
+   está ativo e controla a visibilidade do conteúdo. */
 .auth-switch { display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 0.25rem; margin-bottom: 1.25rem; padding: 0.25rem; border: 0.0625rem solid var(--border); border-radius: 0.625rem; background: var(--bg-app); }
 .auth-view-button { min-height: 2.375rem; padding: 0.5rem; border: 0.0625rem solid transparent; border-radius: 0.4375rem; background: transparent; color: var(--text-secondary); font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 0.75rem; cursor: pointer; }
 .auth-view-button.is-active { border-color: var(--brand); background: var(--brand); color: var(--on-accent); }
@@ -548,7 +568,8 @@ button:disabled { cursor: default; }
 .auth-honeypot { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
 /* === 21. ACOES DO PAINEL ===
-   Estilos dos controles ligados aos formulários de app.js. */
+   Estiliza campos e botões ligados ao perfil, aos lançamentos, às metas e aos carregamentos. O
+   estado desabilitado ajuda a identificar uma ação que ainda está em andamento. */
 .month-label input { max-width: 11rem; border: 0px; background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
 .connection-state { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .connection-state .button, .compact-button { min-height: 2rem; padding: 0.4rem 0.65rem; font-size: 0.6875rem; }
@@ -575,7 +596,8 @@ button:disabled { cursor: default; }
 .profile-details:disabled, :where(body:not(.login-page)) button:disabled { cursor: wait; opacity: 0.65; }
 
 /* === 22. AJUSTE (MIN-WIDTH: 1151PX) AND (MAX-WIDTH: 1350PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Entre 1151 e 1350 pixels, ajusta o tamanho da rosca, os espaços dos gráficos e a escala das
+   barras para caber nos cartões. */
 @media (min-width: 1151px) and (max-width: 1350px) {
 .category-visual { gap: 0.75rem; }
   .donut { width: 6.75rem; height: 6.75rem; }
@@ -589,12 +611,14 @@ button:disabled { cursor: default; }
 }
 
 /* === 23. AJUSTE (MAX-WIDTH: 1350PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   A partir de 1350 pixels para baixo, diminui o título principal. O bloco de 1150 pixels reduz
+   mais um pouco quando a tela aperta. */
 @media (max-width: 1350px) {
 h1 { font-size: 1.75rem; }
 }
 /* === 24. AJUSTE (MAX-WIDTH: 1150PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Até 1150 pixels, reduz a largura da barra lateral e reorganiza o cabeçalho. Os valores do
+   resumo também ficam menores para caber nos cartões. */
 @media (max-width: 1150px) {
 .app-layout { grid-template-columns: 13.25rem minmax(0px, 1fr); }
   .sidebar { padding-inline: 0.75rem; }
@@ -609,7 +633,8 @@ h1 { font-size: 1.5625rem; }
 }
 
 /* === 25. AJUSTE (MIN-WIDTH: 761PX) AND (MAX-WIDTH: 1000PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Nessa faixa de tela, o resumo usa duas colunas e os gráficos ficam empilhados. Isso libera
+   espaço para títulos e legendas. */
 @media (min-width: 761px) and (max-width: 1000px) {
 .summary-stats { grid-template-columns: repeat(2, minmax(0px, 1fr)); row-gap: 1.5625rem; }
   .stat:nth-child(3) { padding-left: 0px; border-left: 0px; }
@@ -625,7 +650,8 @@ h1 { font-size: 1.5625rem; }
 }
 
 /* === 26. AJUSTE (MAX-WIDTH: 760PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Até 760 pixels, painel, login e carrossel se reorganizam para telas estreitas. O menu passa
+   para o topo e os gráficos ficam em uma coluna. */
 @media (max-width: 760px) {
 .app-layout { grid-template-columns: minmax(0px, 1fr); }
   .sidebar { position: static; height: auto; min-height: 0px; padding: 1.1875rem 1.25rem 0px; border-right: 0px; border-bottom: 0.0625rem solid var(--border); }
@@ -707,7 +733,8 @@ h1 { font-size: 1.5625rem; }
 }
 
 /* === 27. AJUSTE (MAX-WIDTH: 380PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Até 380 pixels, reduz espaçamentos de cartões, textos e números do resumo. Esses ajustes
+   complementam o bloco de celular. */
 @media (max-width: 380px) {
 .user-profile div { display: none; }
   main { padding-inline: 0.875rem; }
@@ -728,7 +755,8 @@ h1 { font-size: 1.5625rem; }
 }
 
 /* === 28. AJUSTE (MAX-WIDTH: 480PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Até 480 pixels, a busca ocupa toda a largura e os diálogos ganham margem interna menor. Com
+   fonte ampliada, resumo e orçamento passam para uma coluna. */
 @media (max-width: 480px) {
 .search-field { width: 100%; }
 .app-dialog { padding: 1.25rem; }
@@ -745,19 +773,21 @@ html[data-font-size="112.5"] .summary-stats, html[data-font-size="125"] .summary
 
 
 /* === 29. AJUSTE (MIN-WIDTH: 1600PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Em telas de 1600 pixels ou mais, aumenta os números do resumo para aproveitar o espaço extra. */
 @media (min-width: 1600px) {
 .stat dd:not(.stat-note) { font-size: 1.9375rem; }
 }
 
 /* === 30. AJUSTE (MIN-WIDTH: 480PX) AND (MAX-WIDTH: 760PX) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Entre 480 e 760 pixels, aumenta os números do resumo quando há mais espaço do que nos
+   celulares mais estreitos. */
 @media (min-width: 480px) and (max-width: 760px) {
 .stat dd:not(.stat-note) { font-size: 1.8125rem; }
 }
 
 /* === 31. AJUSTE (PREFERS-REDUCED-MOTION: REDUCE) ===
-   Adapta as duas páginas; altere tamanhos aqui e confira fonte ampliada e temas. */
+   Quando o sistema pede movimento reduzido, tira as animações e a rolagem suave. carousel.js
+   também consulta essa preferência antes de iniciar a troca automática. */
 @media (prefers-reduced-motion: reduce) {
 html { scroll-behavior: auto; }
   *, ::before, ::after { transition: none !important; animation: auto ease 0s 1 normal none running none !important; }

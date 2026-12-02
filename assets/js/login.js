@@ -2,7 +2,8 @@
   "use strict";
 
   // === 01. FORMULARIOS DE ACESSO ===
-  // Conecta #login-form e #signup-form de login.html a session.js.
+  // Liga os formulários do login.html a NivelaSession. O estado view identifica se a pessoa está
+  // entrando ou criando conta e define qual formulário aparece.
   const auth = window.NivelaSession;
   const card = document.querySelector(".login-card");
   const title = document.querySelector("#login-title");
@@ -20,7 +21,8 @@
   let view = "login";
 
   // === 02. MENSAGENS E ABAS ===
-  // Alterna entrar e criar conta e mostra feedback. Os textos dos títulos ficam em headings.
+  // Exibe o retorno da operação e troca entre os dois formulários. A troca limpa as senhas e
+  // ajusta o título e os estados dos botões. Erros são anunciados ao leitor de tela.
   function message(text = "", kind = "info") {
     feedback.classList.toggle("auth-error", kind === "error");
     feedback.setAttribute("role", kind === "error" ? "alert" : "status");
@@ -56,7 +58,8 @@
   }
 
   // === 03. ENVIO E VALIDACAO ===
-  // Desabilita o envio durante o pedido e mostra erros. confirmPassword confere as duas senhas.
+  // Durante o pedido, trava os controles para evitar cliques repetidos e muda o texto do botão.
+  // Antes do cadastro, a confirmação é comparada com a senha digitada.
   function setBusy(value, label) {
     busy = value;
     card.setAttribute("aria-busy", String(value));
@@ -98,7 +101,9 @@
   }
 
   // === 04. SENHA E AJUDA ===
-  // Liga os botões Mostrar aos campos pelo atributo data-toggle-password. A senha não é salva.
+  // O atributo data-toggle-password aponta para o campo que o botão alterna entre oculto e
+  // visível. A ajuda informa como entrar e explica que a versão atual não oferece recuperação
+  // automática.
   document.querySelectorAll("[data-toggle-password]").forEach((button) => {
     button.dataset.showLabel = button.getAttribute("aria-label") || "Mostrar senha";
     button.dataset.hideLabel = button.dataset.showLabel.replace(/^Mostrar/, "Ocultar");
@@ -125,7 +130,9 @@
   }));
 
   // === 05. ENTRAR E CRIAR CONTA ===
-  // Envia os formulários a session.js e abre index.html depois da confirmação do Supabase.
+  // Na entrada, envia usuário, senha e a opção Manter conectado. No cadastro, envia os campos
+  // exigidos e espera o servidor confirmar a criação. O redirecionamento para o painel acontece
+  // quando a sessão está pronta.
   forms.login.addEventListener("submit", (event) => {
     event.preventDefault();
     // Capture os valores antes de desabilitar os campos para o estado ocupado.
@@ -152,7 +159,8 @@
   });
 
   // === 06. VERIFICACAO INICIAL ===
-  // Aguarda auth.ready; uma sessão válida abre o painel diretamente.
+  // Espera a verificação inicial de session.js antes de liberar os formulários. Quando já existe
+  // uma sessão válida, leva a pessoa direto ao painel.
   setBusy(true);
   auth.ready.then((verified) => {
     setBusy(false);

@@ -2,12 +2,14 @@
   "use strict";
 
   // === 01. PREFERENCIAS DE LEITURA ===
-  // Compartilha os controles de index.html e login.html. A chave guarda apenas as preferências locais.
+  // Define a chave em que tema, contraste e tamanho da fonte são guardados. Login e painel
+  // carregam este mesmo script para aproveitar as escolhas do mesmo navegador.
   const key = "nivela.accessibility.v1";
   let preferences = readPreferences();
 
   // === 02. LER PREFERENCIAS ===
-  // Define os tamanhos permitidos e os padrões. Confira os limites também nos botões abaixo.
+  // Lê as escolhas salvas e confere se cada valor está entre as opções aceitas. Se a leitura
+  // falhar ou um valor estiver fora da lista, usa os padrões.
   function readPreferences() {
     try {
       const stored = JSON.parse(localStorage.getItem(key) || "{}");
@@ -22,7 +24,9 @@
   }
 
   // === 03. APLICAR TEMA E FONTE ===
-  // Aplica dark-theme e high-contrast no html; as cores ficam em style.css. Atualiza os controles data-font-step.
+  // Aplica classes de tema e contraste no html e ajusta sua fonte base. O style.css usa essas
+  // classes e as medidas em rem para mudar a aparência. Os controles recebem o estado atual para
+  // leitura por tecnologia assistiva.
   function applyPreferences() {
     const root = document.documentElement;
     root.classList.toggle("dark-theme", preferences.theme === "dark");
@@ -50,7 +54,8 @@
   }
 
   // === 04. SALVAR PREFERENCIAS ===
-  // Salva tema, fonte e contraste; o painel #accessibility-status anuncia a mudança.
+  // Atualiza as escolhas em memória, tenta salvá-las no navegador e aplica o resultado na tela. A
+  // região de aviso informa quais preferências mudaram e se o armazenamento funcionou.
   function updatePreferences(changes) {
     preferences = { ...preferences, ...changes };
     let saved = true;
@@ -65,7 +70,8 @@
   }
 
   // === 05. CONTROLES E MODAL ===
-  // Liga os atalhos e #accessibility-dialog nas duas páginas. Fonte vai de 87,5% a 125%, em passos de 12,5%.
+  // Conecta atalhos e botões do diálogo às opções de leitura. O tamanho vai de 87,5% a 125% em
+  // passos de 12,5%. Ao fechar o diálogo, o foco volta ao controle que o abriu quando possível.
   applyPreferences();
   document.addEventListener("DOMContentLoaded", () => {
     const announcement = document.createElement("p");

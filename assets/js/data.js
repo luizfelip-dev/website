@@ -2,7 +2,9 @@
   "use strict";
 
   // === 01. CATEGORIAS E LIMITES ===
-  // Define valores aceitos antes do envio. Ao mudar categorias, confira index.html, app.js e supabase/schema.sql.
+  // Define categorias, tipos, estados e limites aceitos pelo cliente. A validação evita enviar
+  // valores fora do formato esperado. Mudanças nesses conjuntos precisam combinar com os
+  // formulários e as restrições de schema.sql.
   const categories = ["Moradia", "Alimentação", "Transporte", "Lazer", "Serviços", "Outros"];
   const defaultBudgetCategories = categories.slice(0, 4);
   const types = ["income", "expense", "transfer"];
@@ -15,7 +17,9 @@
   const transactionColumns = "id,user_id,type,description,amount_cents,category,date,recurring,installment,installment_count,series_id,status,created_at";
 
   // === 02. VALIDACAO DOS DADOS ===
-  // Confere textos, datas, centavos e identificadores antes de consultar o banco.
+  // Confere textos, centavos, datas e identificadores antes do envio. Também valida os valores
+  // monetários recebidos do banco. O PostgreSQL aplica suas próprias restrições ao gravar os
+  // dados.
   function invalid(message, code = "VALIDATION_ERROR") {
     const error = new Error(message);
     error.code = code;
@@ -73,7 +77,9 @@
   }
 
   // === 03. CONTA E CONSULTAS ===
-  // Usa session.js para consultar apenas a conta conectada. path monta o filtro user_id.
+  // Aguarda a sessão e captura o id da conta para a operação inteira. Confere a mesma identidade
+  // antes e depois de consultar. O filtro user_id ajuda a selecionar as linhas, e as políticas RLS
+  // do banco aplicam a regra de acesso.
   async function session() {
     const auth = window.NivelaSession;
     if (!auth || typeof auth.getUser !== "function" || typeof auth.request !== "function") invalid("A conexão com sua conta ainda não foi preparada.", "AUTH_REQUIRED");
@@ -111,7 +117,9 @@
   }
 
   // === 04. LEITURA COMPLETA ===
-  // Lê os registros sem perder dados quando o servidor limita uma resposta. pageSize define o lote; não é paginação da tela.
+  // allRows lê lotes em uma ordem estável e avança pelo número de registros recebido até vir um
+  // lote vazio. Assim o histórico não fica incompleto quando o Supabase limita a resposta. A
+  // tabela do painel é filtrada separadamente.
   async function allRows(context, table, select, order) {
     const records = [];
     let offset = 0;
@@ -124,7 +132,8 @@
   }
 
   // === 05. CAMPOS DO BANCO ===
-  // Converte nomes como amount_cents para amountCents, usados pelo app.js.
+  // Traduz os nomes de campos do PostgreSQL para os nomes usados pelo painel. Por exemplo,
+  // amount_cents vira amountCents. Os cálculos continuam em centavos até a formatação na tela.
   function profile(row) {
     return { userId: row.user_id, fullName: row.full_name, openingBalanceCents: storedCents(row.opening_balance_cents) };
   }
@@ -147,7 +156,9 @@
   }
 
   // === 06. CARREGAMENTO INICIAL ===
-  // Consulta profiles, budgets, transactions e goals. Conta nova começa vazia e com limites zero.
+  // Busca perfil, orçamentos, transações e metas em paralelo. Se a conta ainda não tem perfil ou
+  // algum dos orçamentos iniciais, cria apenas os registros ausentes. O perfil começa com saldo
+  // inicial zero e os limites começam em zero.
   async function load() {
     const context = await session();
     const profilePath = path("profiles", context.user.id, { select: "user_id,full_name,opening_balance_cents", limit: "1" });
@@ -182,7 +193,9 @@
   }
 
   // === 07. SALVAR E EDITAR TRANSACOES ===
-  // Valida e envia para transactions. POST cria e PATCH altera; o app.js chama estas funções.
+  // A criação envia um lote que pode conter todas as parcelas ou ocorrências. A edição valida
+  // apenas os campos enviados e altera a linha indicada pelo id. O painel só confirma depois que o
+  // banco devolve o registro esperado.
   function transactionFields(input, partial = false) {
     object(input);
     const output = {};
@@ -227,7 +240,9 @@
   }
 
   // === 08. EXCLUIR REGISTROS ===
-  // DELETE remove uma transação ou meta pelo id e pelo dono do registro.
+  // A exclusão usa o id do registro e o da conta. O retorno precisa confirmar que uma linha foi
+  // removida, pois uma resposta vazia também pode indicar que aquele item não estava disponível
+  // para a conta.
   async function remove(table, id) {
     const context = await session();
     const result = await context.request(path(table, context.user.id, { id: `eq.${uuid(id)}`, select: "id" }), { method: "DELETE", headers: { Prefer: "return=representation" } });
@@ -235,7 +250,8 @@
   }
 
   // === 09. SALVAR ORCAMENTOS ===
-  // Salva limites em budgets, sem duplicar a categoria da pessoa conectada.
+  // Grava um limite por conta e categoria. Quando já existe um registro com essa combinação, o
+  // banco atualiza o valor em vez de criar uma cópia. Zero representa ausência de limite.
   async function saveBudgets(entries) {
     if (!Array.isArray(entries) || entries.length < 1 || entries.length > categories.length) invalid("Informe entre 1 e 6 orçamentos por envio.");
     const values = entries.map((item) => {
@@ -255,7 +271,8 @@
   }
 
   // === 10. SALVAR METAS ===
-  // Cria ou altera goals. As cores aceitas estão na lista tones no início.
+  // Cria ou atualiza uma meta conforme a presença do id. O objetivo e o valor guardado são campos
+  // próprios na tabela goals. Gravar uma meta não movimenta dinheiro.
   async function saveGoal(input) {
     object(input);
     const context = await session();
@@ -273,7 +290,8 @@
   }
 
   // === 11. SALVAR PERFIL ===
-  // Atualiza nome e saldo inicial em profiles. Não altera o usuário de entrada.
+  // Atualiza os campos de perfil enviados pelo formulário. O saldo inicial aceita valor positivo
+  // ou negativo em centavos. O nome de exibição é separado do usuário de acesso.
   async function saveProfile(changes) {
     object(changes);
     const context = await session();
@@ -286,7 +304,8 @@
   }
 
   // === 12. ENVIAR SUPORTE ===
-  // Registra a mensagem em support_messages. Não envia e-mail; devolve o id do protocolo.
+  // Grava a solicitação em support_messages e retorna o id criado para exibir o protocolo. A
+  // interface envia a mensagem ao banco e não tem serviço de envio automático por e-mail.
   async function sendSupport(input) {
     object(input);
     const context = await session();
@@ -304,7 +323,8 @@
   }
 
   // === 13. FUNCOES DO BANCO ===
-  // Disponibiliza as operações para app.js; a sessão continua sob responsabilidade de session.js.
+  // Expõe as operações que app.js usa por meio de NivelaData. Este arquivo traduz e valida os
+  // dados. session.js envia os pedidos autenticados ao Supabase.
   window.NivelaData = Object.freeze({
     load, saveTransactions, updateTransaction, deleteTransaction: (id) => remove("transactions", id),
     saveBudget, saveBudgets, saveGoal, deleteGoal: (id) => remove("goals", id), saveProfile, sendSupport,

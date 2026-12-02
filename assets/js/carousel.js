@@ -2,7 +2,8 @@
   "use strict";
 
   // === 01. ELEMENTOS E TEMPO DE TROCA ===
-  // Usa #educacao do index.html. Troque imagens e textos nos slides do HTML e o intervalo abaixo.
+  // Seleciona o carrossel #educacao e os indicadores definidos no HTML. ROTATION_INTERVAL_MS vale
+  // 8000 milissegundos, ou oito segundos. Textos e imagens ficam dentro dos slides no index.html.
   const ROTATION_INTERVAL_MS = 8000;
   const carousel = document.querySelector("#educacao");
   const slides = [...carousel.querySelectorAll(".carousel-slide")];
@@ -16,7 +17,8 @@
   let timer;
 
   // === 02. MOSTRAR A DICA ===
-  // Alterna .carousel-slide e os indicadores data-carousel-index. Ao adicionar slides, ajuste os indicadores no HTML.
+  // Mostra um slide e atualiza o indicador correspondente. Ao passar do último, volta ao primeiro.
+  // A navegação manual anuncia o título da dica em #carousel-status.
   function showSlide(index, announce = true) {
     current = (index + slides.length) % slides.length;
     slides.forEach((slide, position) => { slide.hidden = position !== current; });
@@ -28,7 +30,9 @@
   }
 
   // === 03. ROTACAO AUTOMATICA ===
-  // Respeita pausa, foco e movimento reduzido. ROTATION_INTERVAL_MS define o tempo em milissegundos.
+  // Inicia ou cancela o temporizador conforme a pausa manual, o mouse, o foco, a visibilidade da
+  // página e a preferência por movimento reduzido. A troca automática mantém a leitura sem anúncio
+  // a cada rodada.
   function updateRotation() {
     clearInterval(timer);
     pause.disabled = reducedMotion.matches;
@@ -40,7 +44,8 @@
   }
 
   // === 04. CONTROLES E PAUSAS ===
-  // Liga botões, setas, Home e End. A troca pausa durante a leitura ou quando a página fica oculta.
+  // Conecta os botões e os indicadores à troca de slide. As setas navegam, Home abre o primeiro e
+  // End abre o último. Os eventos também reavaliam quando a rotação pode voltar.
   carousel.querySelector("[data-carousel-previous]").addEventListener("click", () => showSlide(current - 1));
   carousel.querySelector("[data-carousel-next]").addEventListener("click", () => showSlide(current + 1));
   dots.forEach((dot) => dot.addEventListener("click", () => showSlide(Number(dot.dataset.carouselIndex))));

@@ -2,7 +2,8 @@
   "use strict";
 
   // === 01. ELEMENTOS E ESTADO ===
-  // Lê o index.html e guarda os dados carregados por data.js. As categorias usadas na tela ficam aqui.
+  // Guarda o mês ativo, o filtro de vencimentos e a cópia dos dados em memória. NivelaData.load
+  // traz essa cópia do banco. É dela que saem os cálculos e as listas do painel.
   const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
   const billsCard = document.querySelector("#contas");
   const transactionsCard = document.querySelector("#transacoes");
@@ -25,7 +26,8 @@
   let focusAfterLoad = null;
 
   // === 02. ELEMENTOS E VALORES ===
-  // Cria elementos com texto seguro e converte reais para centavos. Use cents nos formulários.
+  // Cria elementos e ícones usados nas listas. A função cents lê o campo numérico em reais e
+  // converte para centavos inteiros, unidade usada nos cálculos e no banco.
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -58,7 +60,9 @@
   }
 
   // === 03. DATAS E CALCULOS ===
-  // Filtra o mês e calcula saldos; pagos entram no resumo, pendentes ficam na agenda e orçamento.
+  // monthEntries recorta os lançamentos pelo mês selecionado. totalsFor soma entradas e saídas
+  // confirmadas só daquele mês. balanceAt parte do saldo inicial e acumula receitas e despesas
+  // confirmadas até o mês escolhido. Transferências são neutras nesse saldo.
   function monthEntries(month = activeMonth) {
     return state.transactions.filter((item) => item.date.slice(0, 7) === month);
   }
@@ -93,7 +97,9 @@
   }
 
   // === 04. CARREGAMENTO E MENSAGENS ===
-  // Busca os dados com NivelaData.load e atualiza #connection-state. Altere as mensagens aqui.
+  // loadData pede uma cópia atualizada a data.js e chama renderAll. Enquanto a leitura acontece,
+  // as ações ficam desabilitadas. submitAction evita envio repetido e mostra o erro no formulário.
+  // saved diferencia gravação confirmada de falha ao recarregar.
   function notify(message) {
     const feedback = document.querySelector("[data-transaction-feedback]");
     feedback.textContent = message;
@@ -163,7 +169,9 @@
   }
 
   // === 05. CONTAS E VENCIMENTOS ===
-  // Preenche #contas usando #bill-template. Para mudar a quantidade de datas visíveis, ajuste slice(0, 5).
+  // A agenda nasce das receitas e despesas do mês, copiadas para #bill-template. Todas mostra o
+  // mês inteiro. As outras opções representam até cinco datas distintas. Os totais a pagar e a
+  // receber somam só os pendentes visíveis.
   function filterBills(date) {
     const items = [...billsCard.querySelectorAll(".bill-list li")];
     items.forEach((item) => { item.hidden = date !== "all" && item.dataset.date !== date; });
@@ -219,7 +227,9 @@
   }
 
   // === 06. TABELA E BUSCA ===
-  // Preenche #transacoes com #transaction-row-template. A busca usa descrição e categoria.
+  // Cada linha copia #transaction-row-template e recebe o tipo, a descrição e a categoria usados
+  // na busca. O filtro combina a aba selecionada com o texto digitado. Ele esconde linhas da
+  // tabela sem mudar o conjunto usado nos cálculos.
   function filterTransactions() {
     const type = transactionsCard.querySelector(".filter-tab.is-active").dataset.transactionType;
     const search = normalizeText(document.querySelector("#transaction-search").value);
@@ -260,7 +270,9 @@
   }
 
   // === 07. CADASTRO E EDICAO ===
-  // Liga #transaction-form às funções de data.js e à tabela transactions. Os próximos lançamentos ficam pendentes.
+  // O formulário escolhe entre criar uma série de lançamentos ou editar a ocorrência selecionada.
+  // NivelaData grava em transactions. Numa série nova, apenas a primeira ocorrência pode nascer
+  // confirmada. Depois da gravação, saved recarrega o painel.
   async function changeStatus(item, status) {
     if (loading) return;
     setAvailable(false);
@@ -311,7 +323,9 @@
   }
 
   // === 08. RESUMO MENSAL ===
-  // Atualiza .summary-stats. Saldo inclui o saldo inicial e movimentos confirmados até o mês escolhido.
+  // O resultado líquido subtrai despesas pagas de receitas recebidas no mês. O saldo total também
+  // considera o saldo inicial e os meses anteriores. Os cartões comparam com o mês anterior quando
+  // existe base e os dois gráficos são redesenhados no fim.
   function updateSummary() {
     const totals = totalsFor(activeMonth); const previousMonth = monthDate(activeMonth, -1); const previous = totalsFor(previousMonth);
     const net = totals.income - totals.expense; const balance = balanceAt(activeMonth);
@@ -336,7 +350,9 @@
   }
 
   // === 09. GRAFICO DE CATEGORIAS ===
-  // Desenha .donut com despesas pagas. As cores vêm das variáveis do style.css.
+  // A rosca divide as despesas pagas do mês por categoria. Cada fatia corresponde à participação
+  // no total, e categorias sem fatia própria entram em Outros. As cores vêm do CSS e a descrição
+  // em texto informa os valores ao leitor de tela.
   function updateCategoryChart(totalExpenses) {
     const totals = { Moradia: 0, Alimentação: 0, Transporte: 0, Lazer: 0, Outros: 0 };
     monthEntries().filter((item) => item.type === "expense" && item.status === "paid").forEach((item) => { totals[item.category in totals ? item.category : "Outros"] += item.amountCents; });
@@ -355,7 +371,9 @@
   }
 
   // === 10. HISTORICO DO SALDO ===
-  // Atualiza .bar-chart. Altere o número de meses junto com as seis colunas do index.html.
+  // Cada barra representa o saldo acumulado de um dos seis meses, terminando no mês selecionado. A
+  // escala usa a maior magnitude do período. A altura mostra o tamanho do valor e a cor indica
+  // saldo negativo. Para mudar o período, ajuste também as colunas do HTML.
   function updateBalanceChart() {
     const months = Array.from({ length: 6 }, (_, index) => monthDate(activeMonth, index - 5));
     const balances = months.map(balanceAt); const maximum = Math.max(10000, ...balances.map(Math.abs)); const ceiling = Math.ceil(maximum / 10000) * 10000;
@@ -370,7 +388,9 @@
   }
 
   // === 11. ORCAMENTOS E ALERTAS ===
-  // Compara despesas pagas e previstas com budgets. Altere 80 e 100 para mudar os avisos.
+  // Soma as despesas pagas e pendentes de cada categoria no mês e divide pelo limite salvo em
+  // budgets. A partir de 80% aparece Atenção, e a partir de 100% aparece Limite atingido. A barra
+  // para em 100%, mas o texto mostra o percentual calculado.
   function updateBudgets() {
     const grid = document.querySelector(".budget-grid"); grid.replaceChildren();
     let remaining = 0; let configured = 0;
@@ -390,7 +410,9 @@
   }
 
   // === 12. METAS E ATUALIZACAO DO PAINEL ===
-  // Mostra goals em .goals-grid. Metas acompanham valores guardados, sem alterar o saldo.
+  // A meta usa o valor guardado dividido pelo objetivo para mostrar o progresso. Os dois valores
+  // vêm de goals e representam um acompanhamento manual. renderAll também atualiza as demais áreas
+  // a partir do mesmo estado carregado do banco.
   function renderGoals() {
     const grid = document.querySelector(".goals-grid"); grid.replaceChildren();
     document.querySelector(".goals-total").textContent = `${state.goals.length} ${state.goals.length === 1 ? "meta" : "metas"}`;
@@ -432,7 +454,9 @@
   }
 
   // === 13. PERFIL E SALDO INICIAL ===
-  // Envia #profile-form para profiles por data.js. O saldo inicial é somado no resumo.
+  // O formulário edita o nome exibido e o saldo que já existia antes dos lançamentos. data.js
+  // grava em profiles. Alterar o saldo inicial muda a base do histórico e mantém intactos os
+  // valores de cada transação.
   function initProfileForm() {
     const profile = document.querySelector("#profile-form");
     document.querySelector("[data-open-profile]").addEventListener("click", () => {
@@ -446,7 +470,9 @@
   }
 
   // === 14. FORMULARIO DE LIMITES ===
-  // Monta #budget-form e salva em budgets. Zero significa sem limite.
+  // Cria um campo em #budget-form para cada categoria de orçamento. O valor é salvo em centavos na
+  // tabela budgets e vale para os meses consultados. Zero deixa a categoria sem limite
+  // configurado.
   function initBudgetForm() {
     const budgetForm = document.querySelector("#budget-form");
     document.querySelector("[data-open-budget]").addEventListener("click", () => {
@@ -467,7 +493,8 @@
   }
 
   // === 15. FORMULARIO DE METAS ===
-  // Salva #goal-form em goals. Ajuste os campos no index.html e em data.js.
+  // Converte o objetivo e o valor guardado em centavos. Se o formulário estiver editando uma meta,
+  // envia o id existente. Caso contrário, data.js cadastra uma nova linha em goals.
   function initGoalForm() {
     document.querySelector("[data-new-goal]").addEventListener("click", () => openGoal());
     const goalForm = document.querySelector("#goal-form");
@@ -481,7 +508,9 @@
   }
 
   // === 16. CONFIRMACAO DE EXCLUSAO ===
-  // Usa #delete-dialog antes de excluir uma meta ou ocorrência. Outras parcelas continuam salvas.
+  // O diálogo confirma a exclusão da meta ou do lançamento escolhido. data.js remove a linha pelo
+  // id. Ao apagar uma parcela ou repetição, os outros registros da série continuam com seus
+  // próprios ids.
   function initDeleteConfirmation() {
     document.querySelector("#confirm-delete").addEventListener("click", async (event) => {
       if (!deletion || event.currentTarget.disabled) return;
@@ -495,7 +524,8 @@
   }
 
   // === 17. SUPORTE ===
-  // Salva #support-form em support_messages e mostra o protocolo depois da resposta do banco.
+  // Envia nome, assunto e mensagem por data.js. O protocolo só aparece depois que o banco aceita a
+  // gravação em support_messages. O número exibido usa o começo do identificador da mensagem.
   function initSupportForm() {
     const dialog = document.querySelector("#support-dialog"); const form = document.querySelector("#support-form"); const confirmation = document.querySelector("#support-confirmation");
     document.querySelectorAll("[data-open-support]").forEach((button) => button.addEventListener("click", (event) => {
@@ -513,7 +543,9 @@
   }
 
   // === 18. INICIO DO PAINEL ===
-  // Prepara eventos, aguarda session.js e carrega os dados. #dashboard-month muda o mês exibido.
+  // Prepara os formulários, os controles de mês e os eventos de acesso. Aguarda a sessão antes da
+  // primeira leitura. O mês selecionado é aplicado na interface, sem pedir ao banco uma cópia
+  // separada para cada mês.
   async function init() {
     const month = document.querySelector("#dashboard-month"); month.value = activeMonth;
     const time = document.querySelector(".today time"); time.dateTime = referenceDate; time.textContent = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
@@ -540,7 +572,9 @@
   }
 
   // === 19. FORMATACAO E FILTROS ===
-  // Formata reais e compara textos sem acento. Os filtros mudam a lista, sem mudar o resumo.
+  // Formata centavos em reais no padrão brasileiro. A busca compara nome e categoria em uma versão
+  // sem acentos e sem diferença entre maiúsculas e minúsculas. Os filtros só controlam as linhas
+  // visíveis.
   function formatMoney(cents) {
     return currency.format(cents / 100);
   }
@@ -577,7 +611,10 @@
   }
 
   // === 20. PARCELAS E REPETICAO MENSAL ===
-  // Valida datas e cria ocorrências. Altere 12 para a duração da repetição e confira o limite de 24 parcelas no HTML e data.js.
+  // Parcelar divide o total em 2 a 24 partes. Se sobrar algum centavo, as primeiras parcelas
+  // recebem a diferença. Repetir cria 12 ocorrências com o valor inteiro. As datas usam o dia
+  // original e caem no último dia do mês quando ele é mais curto. Para mudar limites, confira o
+  // formulário, data.js e schema.sql.
   function isValidDate(value) {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const date = new Date(`${value}T12:00:00Z`);
@@ -643,7 +680,9 @@
   }
 
   // === 21. MODAIS E TECLADO ===
-  // Abre .app-dialog, fecha pelo fundo e devolve o foco. Escape é tratado pelo dialog do navegador.
+  // Centraliza a abertura e o fechamento das janelas do painel. O clique no fundo fecha o diálogo,
+  // e o navegador trata Escape. No fechamento, o código devolve o foco ao controle que abriu a
+  // janela quando ele ainda está na página.
   function openDialog(dialog) {
     if (dialog.open) return;
     const other = document.querySelector("dialog[open]");
